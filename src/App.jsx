@@ -1,35 +1,65 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [temp, setTemp] = useState("");
+  const [word, setWord] = useState("");
+  const [size, setSize] = useState(400);
+  const [bgColor, setBgColor] = useState("ffffff");
+  const [qrCode, setQrCode] = useState("");
+
+  useEffect(() => {
+    if (word) {
+      setQrCode(
+        `http://api.qrserver.com/v1/create-qr-code/?data=${word}&size=${size}x${size}&bgcolor=${bgColor}`
+      );
+    }
+  }, [word, size, bgColor]);
+
+  function handleClick() {
+    setWord(temp);
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="App">
+      <h1>QR Code Generator</h1>
+      <div className="input-box">
+        <div className="gen">
+          <input
+            type="text"
+            onChange={(e) => setTemp(e.target.value)}
+            placeholder="Enter text to encode"
+          />
+          <button className="button" onClick={handleClick} disabled={!temp}>
+            Generate
+          </button>
+        </div>
+        <div className="extra">
+          <h5>Background Color:</h5>
+          <input
+            type="color"
+            onChange={(e) => setBgColor(e.target.value.substring(1))}
+          />
+          <h5>Dimension:</h5>
+          <input
+            type="range"
+            min="200"
+            max="600"
+            value={size}
+            onChange={(e) => setSize(e.target.value)}
+          />
+          <p>Size: {size}px</p>
+        </div>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
+      <div className="output-box">
+        {qrCode && <img src={qrCode} alt="QR Code" />}
+        {qrCode && (
+          <a href={qrCode} download="QRCode">
+            <button type="button">Download</button>
+          </a>
+        )}
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
-
-export default App
+export default App;
